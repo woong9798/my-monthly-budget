@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f6fa">
+<title>MY MONTHLY BUDGET</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--ink:#18202f;--muted:#778196;--line:#e9edf3;--blue:#326cf4;--navy:#17243a;--green:#159b72;--shadow:0 8px 28px rgba(25,39,70,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0}
+.top{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100% - 1180px)/2));position:sticky;top:0;z-index:5}
+.brand{font-weight:850;letter-spacing:-.7px;font-size:19px}.brand span{color:var(--blue)}.topright{display:flex;gap:10px;align-items:center}
+.wrap{max-width:1180px;margin:30px auto;padding:0 22px 70px}.heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:24px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--blue)}h1{font-size:30px;letter-spacing:-1.2px;margin:6px 0 0}.sub{color:var(--muted);font-size:13px;margin-top:7px}
+.btn{padding:11px 15px;border-radius:11px;background:var(--blue);color:#fff;font-weight:750;box-shadow:0 5px 12px #326cf426}.btn.secondary{background:#eef2ff;color:#315fce;box-shadow:none}.btn.ghost{background:#f2f4f8;color:#59657a;box-shadow:none}.btn.danger{background:#fff0f0;color:#c43c46;box-shadow:none}.btn.small{padding:8px 11px;font-size:12px}
+.monthbar{display:flex;gap:9px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:13px;padding:7px}.monthbar input{border:0;background:transparent;font-weight:750;color:var(--ink);padding:5px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.metric{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:19px;box-shadow:var(--shadow)}.metric .label{font-size:12px;color:var(--muted);font-weight:650}.metric .value{font-size:25px;font-weight:850;letter-spacing:-.8px;margin-top:9px}.metric .hint{font-size:11px;color:var(--muted);margin-top:7px}.metric.primary{background:linear-gradient(135deg,#285ee8,#5287ff);color:#fff;border:0}.metric.primary .label,.metric.primary .hint{color:#e2eaff}
+.grid{display:grid;grid-template-columns:1.05fr 1.45fr;gap:16px;margin-bottom:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:var(--shadow);min-width:0}.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.panel h2{font-size:15px;margin:0;font-weight:850}.muted{font-size:12px;color:var(--muted)}
+.account{margin:14px 0}.accounttop{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px}.accountname{font-weight:750;display:flex;align-items:center;gap:8px}.dot{width:9px;height:9px;border-radius:3px;display:inline-block}.bar{height:8px;background:#f0f2f6;border-radius:9px;overflow:hidden}.fill{height:100%;border-radius:9px}.legend{display:flex;gap:13px;flex-wrap:wrap;margin-top:17px;font-size:11px;color:var(--muted)}
+.pills{display:flex;gap:7px;flex-wrap:wrap}.pill{padding:7px 11px;border-radius:99px;background:#f2f4f8;color:#68748a;font-size:11px;font-weight:750}.pill.active{background:#eaf0ff;color:#285ee8}
+.tablepanel{padding:0;overflow:hidden}.tablehead{padding:19px 20px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:620px}th{text-align:left;font-size:11px;color:#7c8799;background:#f6f7fa;padding:12px 17px;font-weight:800}td{padding:13px 17px;border-bottom:1px solid #f0f2f6;font-size:13px}tr:last-child td{border-bottom:0}.accountrow td{font-weight:850;background:#f1f5ff;color:#244fae;border-bottom:0;padding-top:11px;padding-bottom:11px}.accountrow.orange td{background:#fff6df;color:#9b6900}.accountrow.purple td{background:#f7edff;color:#8b39bd}.accountrow.cyan td{background:#eaf8ff;color:#0876a9}.amount{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}.negative{color:#a0a8b5}.actions{display:flex;gap:6px;justify-content:flex-end}.textbtn{background:transparent;color:#64718a;font-size:11px;padding:4px}.categorytag{font-size:10px;font-weight:800;border-radius:6px;padding:4px 7px;background:#f1f4fa;color:#69758a}.footerhint{padding:14px 20px;color:#8993a4;font-size:11px;border-top:1px solid var(--line)}
+.modalback{position:fixed;inset:0;background:#0d172b77;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.modalback.show{display:flex}.modal{background:#fff;border-radius:18px;width:min(480px,100%);padding:23px;box-shadow:0 25px 80px #0d172b33}.modal h3{margin:0 0 18px;font-size:18px}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:12px;color:#667287;font-weight:750}.field input,.field select{border:1px solid #e1e6ef;border-radius:10px;padding:12px;background:#fff;outline:none}.field input:focus,.field select:focus{border-color:var(--blue)}.modalactions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.auth{max-width:420px;margin:9vh auto;background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:var(--shadow)}.auth h1{font-size:24px}.auth p{font-size:13px;color:var(--muted);line-height:1.6}.auth .field{margin:14px 0}.auth .btn{width:100%;margin-top:9px}.hidden{display:none!important}.notice{background:#fff8e8;border:1px solid #f4dfaa;border-radius:12px;padding:12px 14px;color:#84631d;font-size:12px;line-height:1.6;margin:12px 0}.status{font-size:11px;color:var(--muted)}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17243a;color:#fff;padding:11px 16px;border-radius:10px;font-size:12px;display:none;z-index:40}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.wrap{margin:22px auto}.heading{align-items:start;flex-direction:column}h1{font-size:26px}}
+@media(max-width:480px){.top{height:62px;padding:0 16px}.wrap{padding:0 13px 50px}.cards{gap:9px}.metric{padding:14px}.metric .value{font-size:20px}.panel{padding:15px}.tablehead{padding:16px 14px}.monthbar{width:100%;justify-content:space-between}.heading{width:100%}.heading .righthead{width:100%}.heading .righthead .btn{flex:1}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">MY <span>MONTHLY</span> BUDGET</div><div class="topright"><span id="userLabel" class="status"></span><button id="logoutBtn" class="btn ghost small hidden">로그아웃</button></div></header>
+<main id="authView" class="auth">
+ <div class="eyebrow">PERSONAL FINANCE</div><h1>나의 월 지출 관리</h1><p>계좌별 고정지출과 생활비를 한곳에서 관리하세요.<br>처음 이용한다면 이메일과 비밀번호로 계정을 만드세요.</p>
+ <div class="notice">클라우드 연결을 위해 Supabase 프로젝트 URL과 anon key가 필요합니다. 아래 설정에서 한 번 입력하면 이 브라우저에 저장됩니다.</div>
+ <div class="field"><label>Supabase Project URL</label><input id="supabaseUrl" placeholder="https://xxxx.supabase.co"></div>
+ <div class="field"><label>Supabase anon / publishable key</label><input id="supabaseKey" placeholder="eyJ... 또는 sb_publishable_..." autocomplete="off"></div>
+ <button id="saveConfig" class="btn secondary">연결 설정 저장</button>
+ <hr style="border:0;border-top:1px solid #edf0f5;margin:20px 0">
+ <div class="field"><label>이메일</label><input id="email" type="email" placeholder="name@example.com"></div>
+ <div class="field"><label>비밀번호 (6자 이상)</label><input id="password" type="password" placeholder="비밀번호"></div>
+ <button id="signupBtn" class="btn">회원가입</button><button id="loginBtn" class="btn secondary">로그인</button>
+ <p id="authMsg" class="status"></p>
+</main>
+<main id="appView" class="wrap hidden">
+ <section class="heading"><div><div class="eyebrow">YOUR FINANCE OVERVIEW</div><h1>월 고정지출 + 투자</h1><div class="sub">계좌별 지출을 한눈에 확인하고 관리하세요.</div></div><div class="righthead" style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><div class="monthbar"><button id="prevMonth" class="textbtn">‹</button><input id="monthInput" type="month"><button id="nextMonth" class="textbtn">›</button></div><button id="addBtn" class="btn">＋ 항목 추가</button></div></section>
+ <section class="cards">
+  <div class="metric primary"><div class="label">이번 달 총 지출</div><div class="value" id="grandTotal">₩0</div><div class="hint">소계 포함 항목 기준</div></div>
+  <div class="metric"><div class="label">고정지출</div><div class="value" id="fixedTotal">₩0</div><div class="hint">정기적으로 발생하는 지출</div></div>
+  <div class="metric"><div class="label">생활비</div><div class="value" id="livingTotal">₩0</div><div class="hint">월 예산 및 생활비</div></div>
+  <div class="metric"><div class="label">등록 항목</div><div class="value" id="itemCount">0개</div><div class="hint">이번 달 관리 항목</div></div>
+ </section>
+ <section class="grid">
+  <div class="panel"><div class="panelhead"><h2>계좌별 지출 비중</h2><span class="muted">포함 항목 기준</span></div><div id="accountChart"></div></div>
+  <div class="panel"><div class="panelhead"><h2>계좌별 소계</h2><span class="muted">자동 합산</span></div><div id="accountSummary"></div></div>
+ </section>
+ <section class="panel tablepanel">
+  <div class="tablehead"><div><h2 style="margin:0 0 5px">상세 지출 내역</h2><div class="muted">항목을 수정하면 계좌별 소계와 통계가 자동으로 갱신됩니다.</div></div><div class="pills"><button class="pill active" data-filter="all">전체</button><button class="pill" data-filter="fixed">고정지출</button><button class="pill" data-filter="living">생활비</button><button class="pill" data-filter="investment">투자</button></div></div>
+  <div class="tablewrap"><table><thead><tr><th style="width:17%">계좌</th><th>내역</th><th>구분</th><th style="text-align:right">금액</th><th style="text-align:right">관리</th></tr></thead><tbody id="expenseRows"></tbody></table></div>
+  <div class="footerhint">※ 소계 제외 항목은 금액을 괄호로 표시합니다. 원본 이미지의 ‘당비 (10,000)’는 소계 제외로 등록되어 있습니다.</div>
+ </section>
+ <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap"><span class="status" id="syncStatus">클라우드 동기화 대기</span><div style="display:flex;gap:8px"><button id="seedBtn" class="btn ghost small">사진 속 예시 데이터 불러오기</button><button id="csvBtn" class="btn ghost small">CSV 내보내기</button></div></div>
+</main>
+<div id="modalBack" class="modalback"><div class="modal"><h3 id="modalTitle">지출 항목 추가</h3><input type="hidden" id="editId">
+ <div class="field"><label>계좌</label><input id="fAccount" list="accountOptions" placeholder="예: 신한"><datalist id="accountOptions"></datalist></div>
+ <div class="field"><label>내역</label><input id="fDescription" placeholder="예: 월세+관리비"></div>
+ <div class="field"><label>금액 (원)</label><input id="fAmount" type="number" min="0" step="1" placeholder="470000"></div>
+ <div class="field"><label>구분</label><select id="fCategory"><option value="fixed">고정지출</option><option value="living">생활비</option><option value="investment">투자</option></select></div>
+ <div class="field"><label>계좌 소계에 포함</label><select id="fInclude"><option value="true">포함</option><option value="false">제외 (괄호 표시)</option></select></div>
+ <div class="modalactions"><button id="cancelModal" class="btn ghost">취소</button><button id="saveItem" class="btn">저장</button></div>
+</div></div><div id="toast" class="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let sb=null,user=null,items=[],filter='all',currentMonth='2026-12';
+const colors=['#326cf4','#f2ae24','#e39b19','#9b4de0','#18a2d9','#17a37b','#ef7580','#718096'];
+const money=n=>'₩'+Math.round(n||0).toLocaleString('ko-KR');
+const fmt=n=>Math.round(n||0).toLocaleString('ko-KR');
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
+function setStatus(s){$('syncStatus').textContent=s}
+function config(){return {url:localStorage.getItem('mb_url')||'',key:localStorage.getItem('mb_key')||''}}
+function initClient(){const c=config();if(!c.url||!c.key)return false;try{sb=window.supabase.createClient(c.url,c.key);return true}catch(e){return false}}
+$('supabaseUrl').value=config().url;$('supabaseKey').value=config().key;
+$('saveConfig').onclick=()=>{localStorage.setItem('mb_url',$('supabaseUrl').value.trim());localStorage.setItem('mb_key',$('supabaseKey').value.trim());if(initClient()){$('authMsg').textContent='연결 설정을 저장했습니다.';toast('연결 설정 저장 완료')}else $('authMsg').textContent='URL과 anon key를 확인해주세요.'};
+async function auth(action){if(!initClient()){ $('authMsg').textContent='먼저 Supabase 연결 설정을 저장해주세요.';return}
+ const email=$('email').value.trim(),password=$('password').value;if(!email||!password){$('authMsg').textContent='이메일과 비밀번호를 입력해주세요.';return}
+ $('authMsg').textContent='처리 중...';
+ const r=action==='signup'?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+ if(r.error){$('authMsg').textContent=r.error.message;return}
+ if(action==='signup'&&!r.data.session){$('authMsg').textContent='가입 확인 메일을 보냈습니다. 이메일 인증 후 로그인해주세요.';return}
+ user=r.data.user;await enterApp();
+}
+$('signupBtn').onclick=()=>auth('signup');$('loginBtn').onclick=()=>auth('login');
+async function enterApp(){ $('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');$('userLabel').textContent=user?.email||'';await loadItems()}
+$('logoutBtn').onclick=async()=>{await sb.auth.signOut();location.reload()};
+async function loadItems(){setStatus('클라우드에서 불러오는 중...');const {data,error}=await sb.from('budget_items').select('*').eq('month',currentMonth).order('created_at',{ascending:true});if(error){setStatus('불러오기 실패: '+error.message);return}items=data||[];render();setStatus('클라우드 동기화 완료')}
+function render(){
+ const active=items.filter(x=>x.include_in_total);const fixed=active.filter(x=>x.category==='fixed').reduce((a,x)=>a+Number(x.amount),0);const living=active.filter(x=>x.category==='living').reduce((a,x)=>a+Number(x.amount),0);const inv=active.filter(x=>x.category==='investment').reduce((a,x)=>a+Number(x.amount),0);const total=fixed+living+inv;
+ $('grandTotal').textContent=money(total);$('fixedTotal').textContent=money(fixed);$('livingTotal').textContent=money(living);$('itemCount').textContent=items.length+'개';
+ const groups=[...new Set(items.map(x=>x.account))].map((name,i)=>({name,color:colors[i%colors.length],sum:items.filter(x=>x.account===name&&x.include_in_total).reduce((a,x)=>a+Number(x.amount),0)})).sort((a,b)=>b.sum-a.sum);
+ $('accountChart').innerHTML=groups.length?groups.map(g=>`<div class="account"><div class="accounttop"><span class="accountname"><i class="dot" style="background:${g.color}"></i>${esc(g.name)}</span><b>${money(g.sum)}</b></div><div class="bar"><div class="fill" style="width:${total?g.sum/total*100:0}%;background:${g.color}"></div></div></div>`).join(''):'<div class="muted">등록된 항목이 없습니다.</div>';
+ $('accountSummary').innerHTML=groups.length?groups.map(g=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f2f6;font-size:13px"><span style="font-weight:700">${esc(g.name)}</span><b>${money(g.sum)}</b></div>`).join('')+`<div style="display:flex;justify-content:space-between;padding-top:15px;font-weight:850"><span>전체 합계</span><span>${money(total)}</span></div>`:'<div class="muted">계좌별 합계가 여기에 표시됩니다.</div>';
+ const names=[...new Set(items.map(x=>x.account))];$('accountOptions').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+ let rows='';for(const name of names){const subset=items.filter(x=>x.account===name&&(filter==='all'||x.category===filter));if(!subset.length)continue;const sum=subset.filter(x=>x.include_in_total).reduce((a,x)=>a+Number(x.amount),0);const colorIdx=names.indexOf(name)%colors.length;const cls=colorIdx===1||colorIdx===2?'orange':colorIdx===3?'purple':colorIdx===4?'cyan':'';
+ rows+=`<tr class="accountrow ${cls}"><td colspan="3">${esc(name)} 소계</td><td class="amount">${money(sum)}</td><td></td></tr>`;
+ for(const x of subset){const cat=x.category==='fixed'?'고정지출':x.category==='living'?'생활비':'투자';rows+=`<tr><td>${esc(x.account)}</td><td>${esc(x.description)}</td><td><span class="categorytag">${cat}</span></td><td class="amount ${!x.include_in_total?'negative':''}">${x.include_in_total?fmt(x.amount):'('+fmt(x.amount)+')'}</td><td><div class="actions"><button class="textbtn" onclick="editItem('${x.id}')">수정</button><button class="textbtn" onclick="deleteItem('${x.id}')">삭제</button></div></td></tr>`}
+ }
+ $('expenseRows').innerHTML=rows||'<tr><td colspan="5" style="text-align:center;padding:35px;color:#8792a4">해당 조건의 항목이 없습니다.</td></tr>';
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openModal(x){$('modalBack').classList.add('show');$('modalTitle').textContent=x?'항목 수정':'지출 항목 추가';$('editId').value=x?.id||'';$('fAccount').value=x?.account||'';$('fDescription').value=x?.description||'';$('fAmount').value=x?.amount??'';$('fCategory').value=x?.category||'fixed';$('fInclude').value=String(x?.include_in_total??true)}
+$('addBtn').onclick=()=>openModal(null);$('cancelModal').onclick=()=>$('modalBack').classList.remove('show');
+$('saveItem').onclick=async()=>{const account=$('fAccount').value.trim(),description=$('fDescription').value.trim(),amount=Number($('fAmount').value);if(!account||!description||!Number.isFinite(amount)||amount<0){toast('계좌, 내역, 올바른 금액을 입력해주세요.');return}
+ const payload={user_id:user.id,month:currentMonth,account,description,amount,category:$('fCategory').value,include_in_total:$('fInclude').value==='true'};
+ const id=$('editId').value;let q=id?sb.from('budget_items').update(payload).eq('id',id):sb.from('budget_items').insert(payload);const {error}=await q;if(error){toast('저장 실패: '+error.message);return}
+ $('modalBack').classList.remove('show');await loadItems();toast('저장했습니다.')};
+window.editItem=id=>openModal(items.find(x=>x.id===id));
+window.deleteItem=async id=>{if(!confirm('이 항목을 삭제할까요?'))return;const {error}=await sb.from('budget_items').delete().eq('id',id);if(error){toast('삭제 실패: '+error.message);return}await loadItems();toast('삭제했습니다.')};
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render()});
+$('monthInput').value=currentMonth;$('monthInput').onchange=async e=>{currentMonth=e.target.value;if(currentMonth)await loadItems()};
+function shiftMonth(delta){let [y,m]=currentMonth.split('-').map(Number);m+=delta;if(m<1){y--;m=12}if(m>12){y++;m=1}currentMonth=`${y}-${String(m).padStart(2,'0')}`;$('monthInput').value=currentMonth;loadItems()}
+$('prevMonth').onclick=()=>shiftMonth(-1);$('nextMonth').onclick=()=>shiftMonth(1);
+const seed=[
+['신한','월세+관리비',470000,'fixed',true],['신한','노조회비',10000,'fixed',true],['신한','폰요금',13100,'fixed',true],
+['국민1','공과금(전기+가스)',40000,'fixed',true],['국민1','운전자보험',10000,'fixed',true],['국민1','카카오톡 서랍',1900,'fixed',true],['국민1','학자금 대출 상환',18000,'fixed',true],['국민1','당비',10000,'fixed',false],
+['국민2','DB 보험료',78210,'fixed',true],['SC','유튜브 프리미엄 라이트',8500,'fixed',true],['토스','생활비',700000,'living',true]
+];
+$('seedBtn').onclick=async()=>{if(!confirm('현재 선택한 월에 사진 속 예시 데이터를 추가할까요? 기존 항목은 유지됩니다.'))return;const payload=seed.map(x=>({user_id:user.id,month:currentMonth,account:x[0],description:x[1],amount:x[2],category:x[3],include_in_total:x[4]}));const {error}=await sb.from('budget_items').insert(payload);if(error){toast('추가 실패: '+error.message);return}await loadItems();toast('예시 데이터를 추가했습니다.')};
+$('csvBtn').onclick=()=>{const lines=[['계좌','내역','구분','금액','소계 포함'],...items.map(x=>[x.account,x.description,x.category,x.amount,x.include_in_total?'예':'아니오'])];const csv='\ufeff'+lines.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download=`budget-${currentMonth}.csv`;a.click();URL.revokeObjectURL(a.href)};
+(async()=>{if(initClient()){const {data}=await sb.auth.getSession();if(data.session){user=data.session.user;await enterApp()}}})();
+</script>
+</body></html>
